@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Kronosync</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="titlebar">
+      <div class="wordmark"><img src="/icon.svg" alt=""> Kronosync</div>
+      <span id="device-count" class="connection"></span>
+    </header>
+    <nav class="navigation" aria-label="App">
+      <button id="nav-games" class="selected" aria-current="page">Playtime</button>
+      <button id="nav-settings">Devices &amp; settings</button>
+    </nav>
+    <section id="page-games" class="workspace">
+      <div class="playtime">
+        <div class="heading"><h1>Playtime</h1><button id="sync-now" class="outline">↻ &nbsp;Sync now</button></div>
+        <div id="initial" class="notice" hidden><span id="initial-label"></span><button id="setup-open" class="outline"></button></div>
+        <p id="notice" class="notice warning" role="status" hidden></p>
+        <div class="filters">
+          <div class="segmented" aria-label="Shortcut filter">
+            <button id="tab-shared" class="selected" aria-pressed="true">Shared games</button>
+            <button id="tab-all" aria-pressed="false">All shortcuts</button>
+          </div>
+          <input id="search" type="search" placeholder="Search shortcuts" aria-label="Search shortcuts">
+        </div>
+        <p id="filter-line" class="filter-line">On 2+ devices · Played on at least one</p>
+        <div class="table-wrap">
+          <table><thead id="game-head"></thead><tbody id="game-list"></tbody></table>
+          <p id="empty" class="empty" hidden></p>
+        </div>
+      </div>
+      <aside id="calibration" class="glass calibration" aria-labelledby="calibration-title" hidden>
+        <div class="clock-accent" aria-hidden="true"></div>
+        <button id="close-calibration" class="icon-button dismiss" aria-label="Close calibration">×</button>
+        <h2 id="calibration-title">Calibrate playtime</h2><p id="calibration-name" class="subtle"></p>
+        <fieldset class="choices" aria-label="Playtime calculation">
+          <label><input type="radio" name="mode" value="highest" checked> Use highest</label>
+          <label id="add-label"><input type="radio" name="mode" value="add" id="add-mode"> Add device totals</label>
+          <label><input type="radio" name="mode" value="exact"> Set exact time</label>
+        </fieldset>
+        <div id="exact-fields" class="exact-fields" hidden>
+          <label>Hours <input id="hours" type="number" min="0" max="35791394" inputmode="numeric"></label>
+          <label>Minutes <input id="minutes" type="number" min="0" max="59" inputmode="numeric"></label>
+        </div>
+        <div class="calculation"><output id="calibration-total">0m</output><p id="calibration-target"></p></div>
+        <button id="apply" class="primary"></button>
+      </aside>
+    </section>
+    <section id="page-settings" class="settings-workspace" hidden>
+      <div class="glass settings-card">
+        <div class="heading"><h1>Devices</h1><button id="pair-open" class="primary">Pair device</button></div>
+        <ul id="devices" class="list"></ul><p id="nearby" class="subtle"></p>
+      </div>
+      <form id="settings-form" class="glass settings-card">
+        <h2>Sync settings</h2>
+        <label class="field">Device name <input id="device-name" maxlength="80" required></label>
+        <label class="field">Steam profile <select id="profile"></select></label>
+        <p id="profile-path" class="path"></p>
+        <label class="toggle">Background sync <input id="auto-sync" type="checkbox"></label>
+        <label class="toggle">Discover devices on LAN <input id="discover" type="checkbox"></label>
+        <label class="toggle">Start at login <input id="start-at-login" type="checkbox"></label>
+        <div class="settings-actions">
+          <button id="open-backups-settings" type="button" class="outline">Backups</button>
+          <button type="submit" class="primary">Save settings</button>
+        </div>
+      </form>
+    </section>
+    <footer class="statusbar">
+      <span id="service-status" class="service"><i></i> Connecting to service</span>
+      <button id="open-backups" class="text-button"><span aria-hidden="true">▤</span> <span id="backup-status">Backups</span></button>
+      <span id="pending-status" class="pending"></span>
+    </footer>
+  </main>
+  <dialog id="pair-dialog">
+    <div class="dialog-title"><h2>Pair a device</h2><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <p class="subtle">Generate an invite on one machine, then paste it on the other. Keep both on the same local network.</p>
+    <div class="inline"><button id="invite" class="outline">Generate invite</button><button id="copy-invite" class="outline" hidden>Copy</button></div>
+    <textarea id="invite-code" rows="3" readonly aria-label="Invite code" hidden></textarea>
+    <form id="join-form">
+      <label class="field">Invite from another device<textarea id="join-code" rows="3" required spellcheck="false"></textarea></label>
+      <label class="field">Peer IPv4 address <span class="subtle">Optional</span><input id="join-address" inputmode="decimal" placeholder="192.168.1.20"></label>
+      <button type="submit" class="primary">Join device</button>
+    </form>
+  </dialog>
+  <dialog id="setup-dialog">
+    <div class="dialog-title"><h2>Initial calibration</h2><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <p class="subtle">Pair every device with independent playtime before you start syncing.</p>
+    <fieldset class="choices" aria-label="Initial sync rule">
+      <label><input type="radio" name="setup-mode" value="highest" checked> Use highest</label>
+      <label><input type="radio" name="setup-mode" value="add" id="setup-add"> Add unsynced device totals</label>
+    </fieldset>
+    <ul id="setup-list" class="list preview-list"></ul>
+    <button id="setup-submit" class="primary">Start syncing</button>
+  </dialog>
+  <dialog id="backup-dialog">
+    <div class="dialog-title"><h2>Playtime backups</h2><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <p class="subtle">Each snapshot contains local playtime and the last known totals from paired machines.</p>
+    <ul id="backup-list" class="list preview-list"></ul>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
